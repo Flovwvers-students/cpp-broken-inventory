@@ -89,6 +89,7 @@ int main()
     Check(basePtrArmor->Use() == "Equip: Shield", "virtual dispatch armor", failures);
     Check(basePtrPotion->Use() == "Empty: Health", "virtual dispatch potion", failures);
 
+    Weapon sameNameSword("Sword", 5, 30);
 
     Inventory inv;
     Check(inv.GetSize() == 0, "empty inventory size", failures);
@@ -107,7 +108,6 @@ int main()
     Check(!inv.Add(&sword), "duplicate pointer rejected", failures);
     Check(inv.GetSize() == 1, "size unchanged after duplicate pointer", failures);
 
-    Weapon sameNameSword("Sword", 5, 30);
     Check(inv.Add(&sameNameSword), "different object with same name allowed", failures);
     Check(inv.GetSize() == 2, "size is 2 with same-name distinct objects", failures);
     Check(inv.Find("Sword") == &sword, "find returns first matching pointer", failures);

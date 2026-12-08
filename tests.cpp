@@ -1,6 +1,7 @@
 #include "inventory.hpp"
 #include <iostream>
 #include <limits>
+#include <string>
 #include <vector>
 
 int failures = 0;
@@ -130,16 +131,24 @@ void testRemoveUseAllAndClear() {
     inv.add(&last);
     inv.add(&extra);
 
+    const std::vector<std::string> expectedFirst = {
+        "Attack: First",
+        "Equip: Middle",
+        "Drink: Last",
+        "Attack: Extra"
+    };
     std::vector<std::string> firstPass = inv.useAll();
-    check(firstPass.size() == 4, "useAll returns 4 messages");
-    check(firstPass[0] == "Attack: First", "useAll[0]");
-    check(firstPass[1] == "Equip: Middle", "useAll[1]");
-    check(firstPass[2] == "Drink: Last", "useAll[2]");
-    check(firstPass[3] == "Attack: Extra", "useAll[3]");
+    check(firstPass == expectedFirst, "useAll first pass matches expected messages");
     check(last.quantity() == 0, "useAll decremented potion once");
 
+    const std::vector<std::string> expectedSecond = {
+        "Attack: First",
+        "Equip: Middle",
+        "Empty: Last",
+        "Attack: Extra"
+    };
     std::vector<std::string> secondPass = inv.useAll();
-    check(secondPass[2] == "Empty: Last", "useAll second pass sees empty potion");
+    check(secondPass == expectedSecond, "useAll second pass matches expected messages");
 
     check(!inv.remove(4), "remove out of range (size)");
     check(!inv.remove(std::numeric_limits<std::size_t>::max()), "remove out of range (max)");

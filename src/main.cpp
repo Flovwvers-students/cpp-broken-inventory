@@ -23,7 +23,7 @@ int main()
 
     std::cout << "Objects: " << inventory.GetSize() << '\n';
 
-    Item* base = &sword;
+    Item* const base = &sword;
     std::cout << "Polymorphism check: " << base->Use() << '\n';
 
     return 0;

@@ -89,13 +89,14 @@ int main()
     static_cast<void>(removeInventory.Add(&thirdWeapon));
     assert(removeInventory.GetSize() == 3);
 
-    assert(removeInventory.Remove(0));
-    assert(removeInventory.GetSize() == 2);
-    assert(removeInventory.At(0) == &secondWeapon);
-
     assert(removeInventory.Remove(1));
+    assert(removeInventory.GetSize() == 2);
+    assert(removeInventory.At(0) == &firstWeapon);
+    assert(removeInventory.At(1) == &thirdWeapon);
+
+    assert(removeInventory.Remove(0));
     assert(removeInventory.GetSize() == 1);
-    assert(removeInventory.At(0) == &secondWeapon);
+    assert(removeInventory.At(0) == &thirdWeapon);
 
     assert(!removeInventory.Remove(5));
     assert(removeInventory.GetSize() == 1);

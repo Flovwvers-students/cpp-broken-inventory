@@ -19,7 +19,7 @@ Item* Inventory::At(std::size_t index) const
 
 Item* Inventory::Find(const std::string& name) const
 {
-    for (Item* item : m_items)
+    for (Item* const item : m_items)
     {
         if (item->GetName() == name)
         {
@@ -61,7 +61,7 @@ std::vector<std::string> Inventory::UseAll()
 {
     std::vector<std::string> messages;
 
-    for (Item* item : m_items)
+    for (Item* const item : m_items)
     {
         messages.push_back(item->Use());
     }

@@ -32,6 +32,7 @@ int main()
     assert(emptyNameItem.Use() == "Item: ");
     assert(shield.Use() == "Equip: Shield");
 
+    Weapon otherSword("Sword", 5, 20);
     Inventory inventory;
     assert(inventory.GetSize() == 0);
 
@@ -40,7 +41,6 @@ int main()
     assert(!inventory.Add(&sword));
     assert(inventory.GetSize() == 1);
 
-    Weapon otherSword("Sword", 5, 20);
     assert(inventory.Add(&otherSword));
     assert(inventory.GetSize() == 2);
 
@@ -98,8 +98,11 @@ int main()
     assert(removeInventory.GetSize() == 1);
     assert(removeInventory.At(0) == &thirdWeapon);
 
+    assert(removeInventory.Remove(0));
+    assert(removeInventory.GetSize() == 0);
+
     assert(!removeInventory.Remove(5));
-    assert(removeInventory.GetSize() == 1);
+    assert(removeInventory.GetSize() == 0);
 
     removeInventory.Clear();
     assert(removeInventory.GetSize() == 0);

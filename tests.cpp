@@ -1,64 +1,101 @@
+#include "armor.h"
+#include "inventory.h"
+#include "potion.h"
+#include "weapon.h"
+
+#include <cassert>
 #include <iostream>
-#include "inventory.hpp"
+#include <string>
+#include <vector>
 
-int failures = 0;
+int main()
+{
+    Weapon sword("Sword", 1, -10);
+    assert(sword.GetDamage() == 0);
+    assert(sword.GetName() == "Sword");
 
-void check(bool condition, const char* label) {
-    if (!condition) {
-        std::cerr << "FAIL: " << label << '\n';
-        ++failures;
-    }
-}
+    Armor shield("Shield", 1, -5);
+    assert(shield.GetDefense() == 0);
 
-int main() {
-    Weapon sword("Sword", 1, 10);
-    Armor shield("Shield", 1, 5);
-    Potion potion("Health", 2, 20);
+    Potion potion("Potion", 2, -20);
+    assert(potion.GetHealing() == 0);
 
-    Inventory inv;
-    check(inv.size() == 0, "empty size");
-    check(inv.find("Sword") == nullptr, "find in empty returns nullptr");
+    Item emptyNameItem("", 1);
+    assert(emptyNameItem.GetName() == "");
 
-    check(inv.add(&sword), "add weapon");
-    check(inv.size() == 1, "one object");
-    check(!inv.add(nullptr), "add nullptr rejected");
-    check(!inv.add(&sword), "add duplicate address rejected");
+    sword.SetQuantity(-3);
+    assert(sword.GetQuantity() == 0);
 
-    Item* base = &sword;
-    check(base->use() == "Attack: Sword", "virtual dispatch weapon");
+    assert(emptyNameItem.Use() == "Item: ");
+    assert(shield.Use() == "Equip: Shield");
 
-    Weapon badWeapon("Bad", 1, -50);
-    check(badWeapon.damage() == 0, "negative damage becomes zero");
-    
-    Item badItem("Item", -5);
-    check(badItem.quantity() == 0, "negative quantity becomes zero");
+    Inventory inventory;
+    assert(inventory.GetSize() == 0);
 
-    check(potion.use() == "Drink: Health", "potion drink");
-    check(potion.quantity() == 1, "potion quantity decreased");
-    check(potion.use() == "Drink: Health", "potion drink second time");
-    check(potion.quantity() == 0, "potion quantity is zero");
-    check(potion.use() == "Empty: Health", "potion empty");
-    check(potion.quantity() == 0, "potion stays zero");
+    assert(inventory.Add(nullptr) == false);
+    assert(inventory.Add(&sword) == true);
+    assert(inventory.Add(&sword) == false);
+    assert(inventory.GetSize() == 1);
 
-    check(inv.find("Sword") == &sword, "find sword");
-    check(inv.find("sword") == nullptr, "find is case sensitive");
+    Weapon otherSword("Sword", 5, 20);
+    assert(inventory.Add(&otherSword) == true);
+    assert(inventory.GetSize() == 2);
 
-    check(inv.at(0) == &sword, "at valid index");
-    check(inv.at(99) == nullptr, "at invalid index");
+    assert(inventory.Add(&shield) == true);
+    assert(inventory.GetSize() == 3);
 
-    inv.add(&shield);
-    inv.add(&potion);
-    check(inv.size() == 3, "added 3 items");
-    check(!inv.remove(99), "remove invalid index");
-    check(inv.remove(1), "remove middle item");
-    check(inv.size() == 2, "size decreased");
-    check(inv.at(1) == &potion, "item shifted correctly");
+    assert(inventory.At(0) == &sword);
+    assert(inventory.At(-1) == nullptr);
+    assert(inventory.At(100) == nullptr);
 
-    inv.clear();
-    check(inv.size() == 0, "clear inventory");
-    inv.clear();
-    check(inv.size() == 0, "clear twice is safe");
+    assert(inventory.Find("Sword") == &sword);
+    assert(inventory.Find("Unknown") == nullptr);
 
-    std::cout << "Failures: " << failures << '\n';
-    return failures == 0 ? 0 : 1;
+    Inventory emptyInventory;
+    std::vector<std::string> emptyMessages = emptyInventory.UseAll();
+    assert(emptyMessages.empty());
+
+    Potion p1("P1", 2, 5);
+    Potion p2("P2", 1, 5);
+    Inventory useInventory;
+    static_cast<void>(useInventory.Add(&sword));
+    static_cast<void>(useInventory.Add(&p1));
+    static_cast<void>(useInventory.Add(&p2));
+
+    std::vector<std::string> messages = useInventory.UseAll();
+    assert(messages.size() == 3);
+    assert(messages[0] == "Attack: Sword");
+    assert(messages[1] == "Drink: P1");
+    assert(messages[2] == "Drink: P2");
+    assert(p1.GetQuantity() == 1);
+    assert(p2.GetQuantity() == 0);
+
+    Inventory removeInventory;
+    Weapon w1("W1", 1, 1);
+    Weapon w2("W2", 1, 1);
+    Weapon w3("W3", 1, 1);
+
+    static_cast<void>(removeInventory.Add(&w1));
+    static_cast<void>(removeInventory.Add(&w2));
+    static_cast<void>(removeInventory.Add(&w3));
+    assert(removeInventory.GetSize() == 3);
+
+    assert(removeInventory.Remove(0) == true);
+    assert(removeInventory.GetSize() == 2);
+    assert(removeInventory.At(0) == &w2);
+
+    assert(removeInventory.Remove(1) == true);
+    assert(removeInventory.GetSize() == 1);
+    assert(removeInventory.At(0) == &w2);
+
+    assert(removeInventory.Remove(5) == false);
+    assert(removeInventory.GetSize() == 1);
+
+    removeInventory.Clear();
+    assert(removeInventory.GetSize() == 0);
+    removeInventory.Clear();
+    assert(removeInventory.GetSize() == 0);
+
+    std::cout << "All tests passed successfully!" << std::endl;
+    return 0;
 }

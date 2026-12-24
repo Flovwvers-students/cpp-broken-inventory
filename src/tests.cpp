@@ -104,8 +104,11 @@ int main()
     assert(!removeInventory.Remove(5));
     assert(removeInventory.GetSize() == 0);
 
+    static_cast<void>(removeInventory.Add(&thirdWeapon));
+    assert(removeInventory.GetSize() == 1);
     removeInventory.Clear();
     assert(removeInventory.GetSize() == 0);
+    assert(thirdWeapon.GetName() == "W3");
     removeInventory.Clear();
     assert(removeInventory.GetSize() == 0);
 

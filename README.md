@@ -199,3 +199,7 @@ git push
 
 Справка GitHub: [создание форка](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
 и [Pull Request из форка](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork).
+
+## Работа с ИИ
+
+Если используете ИИ, попросите его задавать вам вопросы по реализации, а не генерировать готовый код. Будьте готовы самостоятельно объяснить и изменить любой метод на защите: например, обосновать обработку некорректных входных данных, выбор алгоритма и проверку граничных случаев.
